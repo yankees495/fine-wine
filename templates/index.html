@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FWGS Wine Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.1em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        input, select {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .wine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .wine-card {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .wine-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+        }
+        
+        .wine-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        .wine-brand {
+            color: #718096;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+        }
+        
+        .wine-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.9em;
+        }
+        
+        .wine-detail {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .detail-label {
+            color: #718096;
+        }
+        
+        .detail-value {
+            color: #2d3748;
+            font-weight: 500;
+        }
+        
+        .price {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #48bb78;
+            margin: 12px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin: 4px 4px 4px 0;
+        }
+        
+        .badge-chairmans {
+            background: #ffd700;
+            color: #744210;
+        }
+        
+        .badge-sale {
+            background: #fc8181;
+            color: white;
+        }
+        
+        .badge-rating {
+            background: #667eea;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+        
+        .section-header {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .alert {
+            background: #fef5e7;
+            border: 2px solid #f9e79f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍷 FWGS Wine Finder</h1>
+            <p class="subtitle">Discover great wines available at your local PA stores</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('search')">Search Wines</button>
+            <button class="tab" onclick="switchTab('party')">Wine Party Planner</button>
+            <button class="tab" onclick="switchTab('settings')">Settings</button>
+        </div>
+        
+        <!-- Search Tab -->
+        <div id="search-tab" class="tab-content active">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="search-query" placeholder="Wine name, brand, varietal...">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Varietal</label>
+                    <input type="text" id="varietal" placeholder="e.g., Pinot Noir, Chardonnay">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Min Price ($)</label>
+                    <input type="number" id="min-price" placeholder="10" step="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Max Price ($)</label>
+                    <input type="number" id="max-price" placeholder="50" step="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Min Expert Rating</label>
+                    <input type="number" id="min-rating" placeholder="90" step="1" min="0" max="100">
+                </div>
+                
+                <div class="filter-group checkbox-group">
+                    <input type="checkbox" id="chairmans-only">
+                    <label for="chairmans-only">Chairman's Selection Only</label>
+                </div>
+            </div>
+            
+            <button onclick="searchWines()">Search Wines</button>
+            
+            <div id="search-results" class="results"></div>
+        </div>
+        
+        <!-- Wine Party Tab -->
+        <div id="party-tab" class="tab-content">
+            <h2>Wine Party Planner for 13 People</h2>
+            <p style="color: #718096; margin: 15px 0;">Get a curated selection of wines perfect for your tasting party</p>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Number of People</label>
+                    <input type="number" id="party-people" value="13" min="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Min Budget per Bottle ($)</label>
+                    <input type="number" id="party-min-budget" value="10" step="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Max Budget per Bottle ($)</label>
+                    <input type="number" id="party-max-budget" value="50" step="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Min Expert Rating</label>
+                    <input type="number" id="party-min-rating" value="90" step="1" min="0" max="100">
+                </div>
+            </div>
+            
+            <button onclick="getPartyRecommendations()">Get Recommendations</button>
+            
+            <div id="party-results" class="results"></div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <h2>Data Management</h2>
+            
+            <div class="alert">
+                <strong>⚠️ First Time Setup:</strong> Click "Refresh Wine Database" to load wines from FWGS. This will take a few minutes.
+            </div>
+            
+            <button onclick="refreshDatabase()">Refresh Wine Database</button>
+            
+            <div id="refresh-status" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function searchWines() {
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = '<div class="loading">Searching wines...</div>';
+            
+            const params = new URLSearchParams({
+                q: document.getElementById('search-query').value,
+                varietal: document.getElementById('varietal').value,
+                min_price: document.getElementById('min-price').value,
+                max_price: document.getElementById('max-price').value,
+                min_rating: document.getElementById('min-rating').value,
+                chairmans_only: document.getElementById('chairmans-only').checked
+            });
+            
+            try {
+                const response = await fetch(`/api/search?${params}`);
+                const wines = await response.json();
+                
+                displayWines(wines, resultsDiv);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="alert">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function getPartyRecommendations() {
+            const resultsDiv = document.getElementById('party-results');
+            resultsDiv.innerHTML = '<div class="loading">Finding perfect wines for your party...</div>';
+            
+            const params = new URLSearchParams({
+                people: document.getElementById('party-people').value,
+                min_budget: document.getElementById('party-min-budget').value,
+                max_budget: document.getElementById('party-max-budget').value,
+                min_rating: document.getElementById('party-min-rating').value
+            });
+            
+            try {
+                const response = await fetch(`/api/wine-party?${params}`);
+                const recommendations = await response.json();
+                
+                displayPartyRecommendations(recommendations, resultsDiv);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="alert">Error: ${error.message}</div>`;
+            }
+        }
+        
+        function displayWines(wines, container) {
+            if (wines.length === 0) {
+                container.innerHTML = '<div class="alert">No wines found matching your criteria. Try adjusting your filters.</div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <h3>Found ${wines.length} wines</h3>
+                <div class="wine-grid">
+                    ${wines.map(wine => createWineCard(wine)).join('')}
+                </div>
+            `;
+        }
+        
+        function displayPartyRecommendations(recs, container) {
+            const sections = [
+                { key: 'expert_picks', title: '🌟 Expert Picks (90+ Rated)' },
+                { key: 'chairmans_whites', title: '🏆 Chairman\'s Selection - Whites' },
+                { key: 'chairmans_reds', title: '🏆 Chairman\'s Selection - Reds' },
+                { key: 'value_finds', title: '💎 Value Finds' }
+            ];
+            
+            let html = '';
+            
+            sections.forEach(section => {
+                const wines = recs[section.key];
+                if (wines && wines.length > 0) {
+                    html += `
+                        <div class="section-header">${section.title}</div>
+                        <div class="wine-grid">
+                            ${wines.map(wine => createWineCard(wine)).join('')}
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html || '<div class="alert">No recommendations found. Try adjusting your criteria.</div>';
+        }
+        
+        function createWineCard(wine) {
+            const badges = [];
+            if (wine.is_chairmans_selection) badges.push('<span class="badge badge-chairmans">Chairman\'s</span>');
+            if (wine.is_sale) badges.push('<span class="badge badge-sale">On Sale</span>');
+            if (wine.expert_rating) badges.push(`<span class="badge badge-rating">${wine.expert_rating} pts</span>`);
+            
+            return `
+                <div class="wine-card">
+                    <div class="wine-name">${wine.name}</div>
+                    <div class="wine-brand">${wine.brand || ''}</div>
+                    ${badges.join('')}
+                    <div class="price">$${wine.price?.toFixed(2) || 'N/A'}</div>
+                    <div class="wine-details">
+                        ${wine.varietal ? `<div class="wine-detail"><span class="detail-label">Varietal:</span><span class="detail-value">${wine.varietal}</span></div>` : ''}
+                        ${wine.region ? `<div class="wine-detail"><span class="detail-label">Region:</span><span class="detail-value">${wine.region}</span></div>` : ''}
+                        ${wine.vintage ? `<div class="wine-detail"><span class="detail-label">Vintage:</span><span class="detail-value">${wine.vintage}</span></div>` : ''}
+                        ${wine.size ? `<div class="wine-detail"><span class="detail-label">Size:</span><span class="detail-value">${wine.size}</span></div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function refreshDatabase() {
+            const statusDiv = document.getElementById('refresh-status');
+            statusDiv.innerHTML = '<div class="loading">Loading wines from FWGS... This will take a few minutes.</div>';
+            
+            try {
+                const response = await fetch('/api/refresh-data');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    statusDiv.innerHTML = `<div class="alert">${result.message}</div>`;
+                } else {
+                    statusDiv.innerHTML = `<div class="alert">Error: ${result.message}</div>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="alert">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
